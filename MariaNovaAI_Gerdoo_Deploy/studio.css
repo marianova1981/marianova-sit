@@ -592,3 +592,15 @@ html:not(.dark) #top{background:#fff}
   .logo.brand img{width:72px}
   .logo.brand-footer img{width:96px}
 }
+.learning-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:clamp(24px,5vw,72px);align-items:center;margin:28px 0 48px}
+.learning-intro h1{margin-block:0 16px}
+.learning-hero img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px}
+.learning-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin-top:22px}
+.learning-actions>.learning-status{margin:0}
+.learning-exercise{max-width:840px;padding:clamp(18px,4vw,38px);background:var(--surface);border:1px solid var(--line);border-radius:20px;scroll-margin-top:100px}
+.learning-exercise h2{margin-block:0 14px}
+.learning-exercise details{margin-block-start:16px}
+.learning-exercise summary{cursor:pointer;font-weight:700}
+.learning-status{font-size:.92rem;color:var(--dim)}
+#learning-copy-status{margin-inline-start:10px}
+@media(max-width:700px){.learning-hero{grid-template-columns:1fr;margin-block-end:32px}.learning-hero img{max-height:260px}}

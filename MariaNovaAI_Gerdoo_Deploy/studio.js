@@ -20,12 +20,14 @@ const labels=[
 ];
 const covers=["QMS","Maria","Aa","Py","MN","EP.01","AI EDU"];
 const groups=["tools","web","tools","tools","web","film","tools"];
+// Set the public HTTPS address of the learning app when its deployment is ready.
+const learningAppUrl = "";
 let lang="fa",page="home",category="all",activeService=0,stopScene=()=>{},draft={service:"",timeline:"",name:"",email:"",brief:""};
 const main=document.querySelector("main"),root=document.documentElement;
 const T=(fa,en)=>lang==="fa"?fa:en;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const route=(p,l=lang)=>"#/"+l+"/"+p;
-const titleOf=p=>copy[lang][p][0];
+const titleOf=p=>p==="learning"?T("آموزش‌ها","Learning"):copy[lang][p][0];
 const link=(p,label,cls="")=>'<a class="'+cls+'" href="'+route(p)+'">'+esc(label)+'</a>';
 const select=(pair)=>pair[lang==="fa"?0:1];
 
@@ -46,12 +48,12 @@ function closeMenu(){
 }
 function bar(){
  const dark=root.classList.contains("dark");
- document.getElementById("top").innerHTML='<header>'+logo()+'<nav>'+["portfolio","services","products","ai-studio","about"].map(pageLink).join("")+'</nav><div class="tools"><a id="language" lang="'+T("en","fa")+'" href="'+route(page,T("en","fa"))+'">'+T("EN","فا")+'</a><button type="button" id="theme" aria-label="'+T("تغییر حالت روشن و تاریک","Switch light or dark theme")+'" aria-pressed="'+dark+'">'+(dark?'☀':'☾')+'</button><button type="button" id="menu" aria-expanded="false" aria-controls="menulist">'+T("منو","Menu")+'</button></div><div class="menu" id="menulist" hidden>'+Object.keys(copy[lang]).map(pageLink).join("")+'</div></header>';
+ document.getElementById("top").innerHTML='<header>'+logo()+'<nav>'+["portfolio","services","products","learning","ai-studio","about"].map(pageLink).join("")+'</nav><div class="tools"><a id="language" lang="'+T("en","fa")+'" href="'+route(page,T("en","fa"))+'">'+T("EN","فا")+'</a><button type="button" id="theme" aria-label="'+T("تغییر حالت روشن و تاریک","Switch light or dark theme")+'" aria-pressed="'+dark+'">'+(dark?'☀':'☾')+'</button><button type="button" id="menu" aria-expanded="false" aria-controls="menulist">'+T("منو","Menu")+'</button></div><div class="menu" id="menulist" hidden>'+[...Object.keys(copy[lang]),"learning"].map(pageLink).join("")+'</div></header>';
  const menu=document.querySelector("#menu"),list=document.querySelector("#menulist");
  menu.onclick=()=>{list.hidden=!list.hidden;menu.setAttribute("aria-expanded",String(!list.hidden))};
  list.onclick=e=>{if(e.target.closest("a"))closeMenu()};
  document.querySelector("#theme").onclick=()=>{root.classList.toggle("dark");try{localStorage.setItem("mn-design-theme",root.classList.contains("dark")?"dark":"light")}catch{}bar();document.querySelector("#theme").focus()};
- document.getElementById("foot").innerHTML=logo(true)+'<nav>'+["products","consultation","contact","privacy"].map(pageLink).join("")+'</nav>';
+ document.getElementById("foot").innerHTML=logo(true)+'<nav>'+["products","learning","consultation","contact","privacy"].map(pageLink).join("")+'</nav>';
  document.querySelector("#skip").textContent=T("پرش به محتوا","Skip to content");
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeMenu()){const menu=document.querySelector("#menu");if(menu)menu.focus()}});
@@ -122,7 +124,7 @@ function featuredProjects() {
   {theme:"learning",image:media.srv[0],title:T("پکیج آموزشی هوش مصنوعی", "AI learning package"),
    label:T("آموزش کاربردی · در حال تکمیل", "Practical training · In development"),
    intro:T("آشنایی با ابزارهای هوش مصنوعی، از کاربرد منوها تا ترکیب چند ابزار در یک پروژه.", "Explore AI tools from their menus and core features to combining several tools in one project."),
-   route:"work-6", action:T("آشنایی با پکیج", "Explore the package")},
+   route:"work-6", action:T("دیدن نمونهٔ آموزشی", "Try a sample lesson")},
   {theme:"identity",image:"assets/brand-cover-16x9-full.jpg",title:"Maria Nova AI",
    label:T("هویت بصری و طراحی وب", "Visual identity & web design"),
    intro:T("خانهٔ دیجیتال استودیو، از هویت کریستالی نُوا تا نمایش پروژه‌ها و خدمات.", "The studio’s digital home, from Nova’s crystal identity to the way its work and services are presented."),
@@ -267,15 +269,18 @@ function mountReveals(){
  },{threshold:0.08});
  els.forEach(el=>io.observe(el));
 }
+function isPage(language,slug){
+ return slug==="learning"||Object.prototype.hasOwnProperty.call(copy[language],slug)||/^work-[0-6]$/.test(slug);
+}
 function parseHash(h){
  const parts=String(h||"").split("/");
  const l=parts[1]==="en"?"en":"fa";
- const p=parts[2]&&((Object.prototype.hasOwnProperty.call(copy[l],parts[2]))||/^work-[0-6]$/.test(parts[2]))?parts[2]:"home";
+ const p=parts[2]&&isPage(l,parts[2])?parts[2]:"home";
  return [l,p];
 }
 function navigate(nextLang,nextPage,svc){
  lang=nextLang==="en"?"en":"fa";
- page=nextPage&&((Object.prototype.hasOwnProperty.call(copy[lang],nextPage))||/^work-[0-6]$/.test(nextPage))?nextPage:"home";
+ page=nextPage&&isPage(lang,nextPage)?nextPage:"home";
  if(svc!==undefined){
   if(page==="services" && /^[0-5]$/.test(svc)) activeService=Number(svc);
   if(page==="consultation") draft.service=String(svc);
@@ -285,6 +290,73 @@ function navigate(nextLang,nextPage,svc){
  try{if(history&&history.replaceState)history.replaceState(null,"",route(page,lang))}catch{}
  main.focus({preventScroll:true});
  window.scrollTo(0,0);
+}
+function learningIndex(){
+ return `<article class="inner">
+  <h1>${T("آموزش‌ها","Learning")}</h1>
+  <div class="grid">
+   ${card(6)}
+   ${card(3)}
+  </div>
+ </article>`;
+}
+function learningPage(){
+ const appReady = /^https:\/\//i.test(learningAppUrl);
+ const appAction = appReady
+   ? '<a class="secondary" href="'+esc(learningAppUrl)+'">'+T("ورود به اپ آموزشی","Open the learning app")+'</a>'
+   : '<p class="learning-status">'+T("نسخهٔ کامل اپ آموزشی در حال آماده‌سازی است.","The full learning app is in development.")+'</p>';
+ return `<article class="inner learning-page">
+  ${link("learning",T("بازگشت به آموزش‌ها","Back to learning"),"textlink")}
+  <section class="learning-hero">
+   <div class="learning-intro">
+    <h1>${T("پکیج آموزش کاربردی هوش مصنوعی","Practical AI training")}</h1>
+    <p>${T("برای یک کار واقعی ابزار مناسب را انتخاب کن، با یک ورودی نمونه امتحانش کن و نتیجه را بسنج.","Choose a tool for a real task, try it on a sample input and check the result.")}</p>
+    <div class="learning-actions">
+     <button type="button" class="primary" id="start-learning">${T("شروع تمرین رایگان","Start a free exercise")}</button>
+     ${appAction}
+    </div>
+   </div>
+   <img src="assets/srv-0.jpg" alt="" width="1100" height="720">
+  </section>
+  <section class="learning-exercise" id="learning-exercise" aria-labelledby="learning-exercise-title" tabindex="-1">
+   <h2 id="learning-exercise-title">${T("تمرین رایگان تحلیل فروش","Free exercise: Analyse sales")}</h2>
+   <p>${T("با یک فایل CSV ساختگی، جمع فروش هر محصول را حساب کن و جواب را با پاسخ معیار مقایسه کن.","Use a fictional CSV to calculate revenue by product, then check your results against the answer key.")}</p>
+   <div class="learning-actions">
+    <a class="secondary" href="assets/ai-sales-practice.csv" download="ai-sales-practice.csv">${T("دانلود فایل تمرین (CSV)","Download the sample CSV")}</a>
+    <a class="secondary" href="assets/ai-sales-practice.pdf" download="ai-sales-practice.pdf">${T("دانلود راهنمای تمرین (PDF)","Download the exercise guide (PDF)")}</a>
+   </div>
+   <details>
+    <summary>${T("پرامپت آماده","Ready-to-use prompt")}</summary>
+    <p id="learning-prompt">${T("فایل CSV پیوست را بررسی کن. برای هر ردیف تعداد را در قیمت واحد ضرب کن. درآمد را به تفکیک محصول و برای کل سفارش‌ها گزارش کن. محصول با بیشترین درآمد را نام ببر و محاسبه‌ات را نشان بده. قیمت‌ها را با واحد پول فرضی گزارش کن.","Read the attached CSV. Multiply quantity by unit price for each row. Report revenue by product and total revenue. Identify the highest-revenue product and show the calculation. Treat prices as fictional currency units.")}</p>
+    <button type="button" class="secondary" id="copy-learning">${T("کپی پرامپت","Copy prompt")}</button>
+    <span class="learning-status" id="learning-copy-status" role="status"></span>
+   </details>
+   <details>
+    <summary>${T("پاسخ معیار","Answer key")}</summary>
+    <p>${T("کیک ۳۴۰ واحد، کوکی ۴۰۰ واحد و نان ۲۰۰ واحد فروش داشته‌اند. جمع فروش ۹۴۰ واحد است و کوکی بیشترین فروش را از نظر مبلغ داشته است.","Cake: 340 units, Cookie: 400 units, Bread: 200 units. Total revenue is 940 units. Cookie has the highest revenue.")}</p>
+   </details>
+   <p class="learning-status">${T("فایل و پاسخ روی همین صفحه‌اند. برای اجرای پرامپت در ابزار دلخواهت باید به همان ابزار دسترسی داشته باشی.","The file and answer key are on this page. To run the prompt, you need access to your chosen AI tool.")}</p>
+  </section>
+ </article>`;
+}
+function mountLearningPage(){
+ const exercise=main.querySelector("#learning-exercise");
+ main.querySelector("#start-learning").onclick=()=>{exercise.focus({preventScroll:true});exercise.scrollIntoView({block:"start"});};
+ main.querySelector("#copy-learning").onclick=async()=>{
+  const prompt=main.querySelector("#learning-prompt");
+  const status=main.querySelector("#learning-copy-status");
+  try {
+   await navigator.clipboard.writeText(prompt.textContent);
+   status.textContent=T("پرامپت کپی شد.","Prompt copied.");
+  } catch {
+   const range=document.createRange();
+   range.selectNodeContents(prompt);
+   const selection=window.getSelection();
+   selection.removeAllRanges();
+   selection.addRange(range);
+   status.textContent=T("متن را انتخاب کردم. حالا آن را کپی کن.","The text is selected. Copy it on your device.");
+  }
+ };
 }
 function render(useState){
  const previousVideo=main.querySelector("video");if(previousVideo){previousVideo.pause();previousVideo.removeAttribute("src");previousVideo.innerHTML="";previousVideo.load()}
@@ -296,6 +368,8 @@ function render(useState){
   const stopReel=mountReel(main.querySelector("[data-carousel]"));
   stopScene=()=>{stopCrystal();stopReel()};
  }
+ else if(page==="learning"){main.innerHTML=learningIndex();}
+ else if(page==="work-6"){main.innerHTML=learningPage();mountLearningPage();}
  else if(page.startsWith("work-")){
   const i=Number(page.slice(5)),prev=(i+6)%7,next=(i+1)%7;
   const specs='<div class="case-specs"><div class="case-spec"><small>'+T("وضعیت پروژه","Status")+'</small><span>'+esc(select(labels[i]))+'</span></div><div class="case-spec"><small>'+T("دسته‌بندی","Category")+'</small><span>'+esc(groups[i]==="film"?T("فیلم و روایت AI","AI Film & Story"):groups[i]==="web"?T("طراحی وب","Web Design"):T("ابزار و سیستم دیجیتال","Digital Tool & System"))+'</span></div><div class="case-spec"><small>'+T("شناسهٔ اثر","Case ID")+'</small><span dir="ltr">MN-0'+String(i+1)+'</span></div></div>';
