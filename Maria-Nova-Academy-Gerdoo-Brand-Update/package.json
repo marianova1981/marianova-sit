@@ -1,0 +1,13 @@
+{
+  "name": "maria-nova-academy",
+  "version": "1.0.0",
+  "description": "Maria Nova AI Interactive Educational Package (Gerdoo Deploy Ready)",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "echo 'Static bundle ready — no build step required'"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
